@@ -20,7 +20,7 @@ import java.util.Objects;
 public class MainActivity extends AppCompatActivity {
     ActivityMainBinding binding;
 
-    private static final String TAG = "GYM_LOG";
+    public static final String TAG = "GYM_LOG";
     String mExercise = "";
     double mWeight = 0.0;
     int mReps = 0;
