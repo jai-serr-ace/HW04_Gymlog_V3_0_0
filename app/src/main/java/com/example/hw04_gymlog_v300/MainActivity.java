@@ -12,6 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.hw04_gymlog_v300.Database.GymLogRepository;
+import com.example.hw04_gymlog_v300.Database.entities.GymLog;
 import com.example.hw04_gymlog_v300.databinding.ActivityMainBinding;
 
 import java.util.Locale;
@@ -19,7 +21,7 @@ import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
     ActivityMainBinding binding;
-
+    private GymLogRepository repository;
     public static final String TAG = "GYM_LOG";
     String mExercise = "";
     double mWeight = 0.0;
@@ -32,6 +34,8 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        repository =  GymLogRepository.getRepository(getApplication());
+
         binding.logButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -39,6 +43,11 @@ public class MainActivity extends AppCompatActivity {
                 updateDisplay();
             }
         });
+
+
+    }
+    private void insertGymLog() {
+        GymLog gymLog = new GymLog(mExercise, mWeight, mReps);
 
 
     }

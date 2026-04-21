@@ -16,10 +16,27 @@ public class GymLogRepository {
 
      private ArrayList<GymLog> allLogs;
 
-     public GymLogRepository(Application application) {
+     private GymLogRepository(Application application) {
          GymLogDatabase db = GymLogDatabase.getDatabase(application);
          this.gymLogDAO = db.gymLogDAO();
-         this.allLogs = this.gymLogDAO.getRecords();
+         this.allLogs = (ArrayList<GymLog>) this.gymLogDAO.getRecords();
+     }
+
+     public static GymLogRepository getRepository(Application application){
+         Future<GymLogRepository> future = GymLogDatabase.databaseWriteExecutor.submit(
+                 new Callable<GymLogRepository>() {
+                     @Override
+                     public GymLogRepository call() throws Exception {
+                         return new GymLogRepository(application);
+                     }
+                 }
+         );
+         try {
+             return future.get();
+         } catch (InterruptedException | ExecutionException e) {
+             Log.i(MainActivity.TAG, "Error getting repository");
+         }
+         return null;
      }
 
      public ArrayList<GymLog> getAllLogs() {
@@ -27,7 +44,7 @@ public class GymLogRepository {
              new Callable<ArrayList<GymLog>>() {
                  @Override
                  public ArrayList<GymLog> call() throws Exception {
-                     return gymLogDAO.getRecords();
+                     return (ArrayList<GymLog>) gymLogDAO.getRecords();
                  }
              }
          );
@@ -36,7 +53,7 @@ public class GymLogRepository {
            } catch (InterruptedException | ExecutionException e) {
                Log.i(MainActivity.TAG, "Error getting all logs");
            }
-           return mull;
+           return null;
          }
 
      public void insertGymLog(GymLog gymLog) {

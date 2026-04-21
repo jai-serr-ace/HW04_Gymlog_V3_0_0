@@ -16,5 +16,5 @@ public interface GymLogDAO {
     void insert(GymLog gymlog);
 
     @Query("SELECT * FROM " + GymLogDatabase.gymLogTable)
-    ArrayList<GymLog> getRecords();
+    List<GymLog> getRecords();
 }

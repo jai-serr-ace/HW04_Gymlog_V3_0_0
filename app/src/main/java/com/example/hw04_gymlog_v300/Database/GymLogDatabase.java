@@ -8,14 +8,17 @@ import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.TypeConverters;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
+import com.example.hw04_gymlog_v300.Database.typeConverters.LocalDateTypeConverter;
 import com.example.hw04_gymlog_v300.MainActivity;
 
-import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
+@TypeConverters(LocalDateTypeConverter.class)
 @Database(entities = {GymLog.class}, version = 1, exportSchema = true)
 public abstract class GymLogDatabase extends RoomDatabase {
 
@@ -24,12 +27,11 @@ public abstract class GymLogDatabase extends RoomDatabase {
     public static final String GYM_LOG_TABLE = "gymLogTable";
 
 
-
     public static final String gymLogTable = "gymLogTable";
 
     private static volatile GymLogDatabase INSTANCE;
     private static final int NUMBER_OF_THREADS = 4;
-    static final ExecutorService databaseWriteExecutor = Executor.newFixedThreadPool(NUMBER_OF_THREADS);
+    static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
 
     static GymLogDatabase getDatabase(final Context context){
         if(INSTANCE == null){
@@ -38,7 +40,6 @@ public abstract class GymLogDatabase extends RoomDatabase {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                             GymLogDatabase.class, DATABASE_NAME).fallbackToDestructiveMigration()
                             .addCallback(addDefaultValues).build();
-
                 }
             }
         }
@@ -52,6 +53,5 @@ public abstract class GymLogDatabase extends RoomDatabase {
             Log.i(MainActivity.TAG, "DATABASE CREATED!");
             //TODO: add databseWriter.execute(() -> {...}
         }};
-
     public abstract GymLogDAO gymLogDAO();
 }
