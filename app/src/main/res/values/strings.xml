@@ -7,4 +7,5 @@
     <string name="reps">Reps</string>
     <string name="enter_number_of_reps">Enter number of reps</string>
     <string name="log">Log!</string>
+    <string name="nothing_to_show_time_hit_the_gym">Nothing to show. Time hit the gym</string>
 </resources>

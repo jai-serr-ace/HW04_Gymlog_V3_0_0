@@ -15,6 +15,6 @@ public interface GymLogDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(GymLog gymlog);
 
-    @Query("SELECT * FROM " + GymLogDatabase.gymLogTable)
+    @Query("SELECT * FROM " + GymLogDatabase.gymLogTable + " order by date DESC")
     List<GymLog> getRecords();
 }

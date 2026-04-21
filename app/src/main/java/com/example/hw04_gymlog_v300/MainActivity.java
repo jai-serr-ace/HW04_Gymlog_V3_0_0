@@ -1,6 +1,7 @@
 package com.example.hw04_gymlog_v300;
 
 import android.os.Bundle;
+import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
 import android.view.View;
 
@@ -10,6 +11,7 @@ import com.example.hw04_gymlog_v300.Database.GymLogRepository;
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
 import com.example.hw04_gymlog_v300.databinding.ActivityMainBinding;
 
+import java.util.ArrayList;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
@@ -29,6 +31,9 @@ public class MainActivity extends AppCompatActivity {
 
         repository = GymLogRepository.getRepository(getApplication());
 
+        binding.logDisplayTextView.setMovementMethod(new ScrollingMovementMethod());
+        updateDisplay();
+
         binding.logButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -41,11 +46,22 @@ public class MainActivity extends AppCompatActivity {
 
     }
     private void insertGymLog() {
+        if(mExercise.isEmpty()){
+            return;
+        }
         GymLog gymLog = new GymLog(mExercise, mWeight, mReps);
         repository.insertGymLog(gymLog);
     }
 
     private void updateDisplay(){
+        ArrayList<GymLog> allLogs = repository.getAllLogs();
+        if(allLogs.isEmpty()){
+            binding.logDisplayTextView.setText(R.string.nothing_to_show_time_hit_the_gym);
+        }
+        StringBuilder sb = new StringBuilder();
+        for(GymLog log : allLogs){
+            sb.append(log);
+        }
         String currentInfo = binding.logDisplayTextView.getText().toString();
         Log.d(TAG, "currentInfo: " + currentInfo);
         String newDisplay = String.format(Locale.US, "Exercise:%s%nWeight:%.2f%nReps:%d%n=-=-=-=%n%s", mExercise, mWeight, mReps, currentInfo);
