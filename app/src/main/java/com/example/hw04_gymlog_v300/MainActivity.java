@@ -1,23 +1,16 @@
 package com.example.hw04_gymlog_v300;
 
-import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.hw04_gymlog_v300.Database.GymLogRepository;
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
 import com.example.hw04_gymlog_v300.databinding.ActivityMainBinding;
 
 import java.util.Locale;
-import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
     ActivityMainBinding binding;
@@ -34,12 +27,13 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        repository =  GymLogRepository.getRepository(getApplication());
+        repository = GymLogRepository.getRepository(getApplication());
 
         binding.logButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 getInformationFromDisplay();
+                insertGymLog();
                 updateDisplay();
             }
         });
@@ -48,8 +42,7 @@ public class MainActivity extends AppCompatActivity {
     }
     private void insertGymLog() {
         GymLog gymLog = new GymLog(mExercise, mWeight, mReps);
-
-
+        repository.insertGymLog(gymLog);
     }
 
     private void updateDisplay(){
@@ -57,6 +50,7 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "currentInfo: " + currentInfo);
         String newDisplay = String.format(Locale.US, "Exercise:%s%nWeight:%.2f%nReps:%d%n=-=-=-=%n%s", mExercise, mWeight, mReps, currentInfo);
         binding.logDisplayTextView.setText(newDisplay);
+        Log.i(TAG,repository.getAllLogs().toString());
         }
 
     private void getInformationFromDisplay(){
@@ -64,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             mWeight = Double.parseDouble(binding.weightEditText.getText().toString());
         } catch (NumberFormatException e){
-            Log.d(TAG, "Error reading value from Reps edit text.");
+            Log.d(TAG, "Error reading value from Weight edit text.");
         }
         try {
             mReps = Integer.parseInt(binding.repEditText.getText().toString());

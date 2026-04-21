@@ -25,6 +25,17 @@ public class GymLog {
     }
 
     @Override
+    public String toString() {
+        return "GymLog{" +
+                "id=" + id +
+                ", exercise='" + exercise + '\'' +
+                ", weight=" + weight +
+                ", reps=" + reps +
+                ", date=" + date +
+                '}';
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, exercise, weight, reps, date);
     }
