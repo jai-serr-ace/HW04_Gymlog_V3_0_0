@@ -12,6 +12,7 @@ import androidx.room.TypeConverters;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
+import com.example.hw04_gymlog_v300.Database.entities.User;
 import com.example.hw04_gymlog_v300.Database.typeConverters.LocalDateTypeConverter;
 import com.example.hw04_gymlog_v300.MainActivity;
 
@@ -19,9 +20,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @TypeConverters(LocalDateTypeConverter.class)
-@Database(entities = {GymLog.class}, version = 1, exportSchema = true)
+@Database(entities = {GymLog.class, User.class}, version = 2, exportSchema = true)
 public abstract class GymLogDatabase extends RoomDatabase {
 
+    public static final String USER_TABLE = "user_table";
     private static final String DATABASE_NAME = "GymLog_database";
 
     public static final String GYM_LOG_TABLE = "gymLogTable";
@@ -52,6 +54,19 @@ public abstract class GymLogDatabase extends RoomDatabase {
             super.onCreate(db);
             Log.i(MainActivity.TAG, "DATABASE CREATED!");
             //TODO: add databseWriter.execute(() -> {...}
+            databaseWriteExecutor.execute(() -> {
+                UserDAO dao = INSTANCE.userDAO();
+                dao.deleteAll();
+                User admin = new User("admin1", "admin1");
+                admin.setAdmin(true);
+                dao.insert(admin);
+
+                User testUser1 = new User("testuser1", "testuser1");
+                dao.insert(testUser1);
+
+            });
         }};
     public abstract GymLogDAO gymLogDAO();
+
+    public abstract UserDAO userDAO();
 }

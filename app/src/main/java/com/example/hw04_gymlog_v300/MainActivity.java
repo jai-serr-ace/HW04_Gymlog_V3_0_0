@@ -21,6 +21,8 @@ public class MainActivity extends AppCompatActivity {
     String mExercise = "";
     double mWeight = 0.0;
     int mReps = 0;
+    //TODO: add login information
+    int logInUser = -1;
 
 
     @Override
@@ -49,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
         if(mExercise.isEmpty()){
             return;
         }
-        GymLog gymLog = new GymLog(mExercise, mWeight, mReps);
+        GymLog gymLog = new GymLog(mExercise, mWeight, mReps, logInUser);
         repository.insertGymLog(gymLog);
     }
 

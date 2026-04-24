@@ -4,6 +4,7 @@ import android.app.Application;
 import android.util.Log;
 
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
+import com.example.hw04_gymlog_v300.Database.entities.User;
 import com.example.hw04_gymlog_v300.MainActivity;
 
 import java.util.ArrayList;
@@ -13,12 +14,14 @@ import java.util.concurrent.Future;
 
 public class GymLogRepository {
     private GymLogDAO gymLogDAO;
+    private UserDAO userDAO;
 
      private ArrayList<GymLog> allLogs;
 
      private GymLogRepository(Application application) {
          GymLogDatabase db = GymLogDatabase.getDatabase(application);
          this.gymLogDAO = db.gymLogDAO();
+         this.userDAO = db.userDAO();
          this.allLogs = (ArrayList<GymLog>) this.gymLogDAO.getRecords();
      }
 
@@ -61,4 +64,10 @@ public class GymLogRepository {
              gymLogDAO.insert(gymLog);
          });
      }
+
+    public void insertUser(User... user) {
+        GymLogDatabase.databaseWriteExecutor.execute(() -> {
+            userDAO.insert(user);
+        });
+    }
 }
