@@ -1,5 +1,7 @@
 package com.example.hw04_gymlog_v300;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
@@ -15,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+    private static final String MAIN_ACTIVITY_USER_ID = "com.example.hw04_gymlog_v300.MAIN_ACTIVITY_USER_ID";
     ActivityMainBinding binding;
     private GymLogRepository repository;
     public static final String TAG = "GYM_LOG";
@@ -22,7 +25,7 @@ public class MainActivity extends AppCompatActivity {
     double mWeight = 0.0;
     int mReps = 0;
     //TODO: add login information
-    int logInUser = -1;
+    int loggedInUserId = -1;
 
 
     @Override
@@ -30,6 +33,13 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        logInUser();
+
+        if(loggedInUserId == -1){
+            Intent intent = LoginActivity.loginIntentFactory(getApplicationContext());
+            startActivity(intent);
+        }
 
         repository = GymLogRepository.getRepository(getApplication());
 
@@ -47,11 +57,24 @@ public class MainActivity extends AppCompatActivity {
 
 
     }
+
+    private void logInUser() {
+        //TODO: create login method
+        loggedInUserId = getIntent().getIntExtra(MAIN_ACTIVITY_USER_ID, -1);
+    }
+
+    static Intent mainIntentFactory(Context context, int userId) {
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.putExtra(MAIN_ACTIVITY_USER_ID, userId);
+        return intent;
+    }
+
+
     private void insertGymLog() {
         if(mExercise.isEmpty()){
             return;
         }
-        GymLog gymLog = new GymLog(mExercise, mWeight, mReps, logInUser);
+        GymLog gymLog = new GymLog(mExercise, mWeight, mReps, loggedInUserId);
         repository.insertGymLog(gymLog);
     }
 

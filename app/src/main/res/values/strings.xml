@@ -8,4 +8,8 @@
     <string name="enter_number_of_reps">Enter number of reps</string>
     <string name="log">Log!</string>
     <string name="nothing_to_show_time_hit_the_gym">Nothing to show. Time hit the gym</string>
+    <string name="welcome_">Welcome to the GymLog.\nPlease Sing in.</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="login">Login!</string>
 </resources>
