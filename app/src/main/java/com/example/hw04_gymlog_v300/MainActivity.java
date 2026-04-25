@@ -3,7 +3,6 @@ package com.example.hw04_gymlog_v300;
 import static android.content.Intent.getIntent;
 import static androidx.core.content.ContextCompat.startActivity;
 
-import static MainActivity.MAIN_ACTIVITY_USER_ID;
 
 import android.content.Context;
 import android.content.DialogInterface;
@@ -29,6 +28,7 @@ import com.example.hw04_gymlog_v300.Database.entities.User;
 import com.example.hw04_gymlog_v300.databinding.ActivityMainBinding;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
@@ -58,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
 
         repository = GymLogRepository.getRepository(getApplication());
 
-        logInUser();
+        logInUser(savedInstanceState);
 
         if(loggedInUserId == -1){
             Intent intent = LoginActivity.loginIntentFactory(getApplicationContext());
@@ -80,25 +80,48 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
-    private void logInUser() {
+    private void logInUser(Bundle savedInstanceState) {
         //TODO: create login method
         user = new User("Drew","password");
-        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFERENCE_USERID_KEY, Context.MODE_PRIVATE);
-        loggedInUserId = sharedPreferences.getInt(SHARED_PREFERENCE_USERID_VALUE, LOGGED_OUT);
-        if(loggedInUserId != LOGGED_OUT){
+        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFERENCE_USERID_KEY,
+                Context.MODE_PRIVATE);
+        if(sharedPreferences.contains(SHARED_PREFERENCE_USERID_VALUE)){
+            loggedInUserId = sharedPreferences.getInt(SHARED_PREFERENCE_USERID_VALUE, LOGGED_OUT);
+        }
+
+        if(loggedInUserId == LOGGED_OUT && savedInstanceState != null && savedInstanceState.containsKey(MAIN_ACTIVITY_USER_ID)){
+            loggedInUserId = savedInstanceState.getInt(SHARED_PREFERENCE_USERID_KEY, LOGGED_OUT);
+        }
+
+        if(loggedInUserId == LOGGED_OUT){
+            loggedInUserId = getIntent().getIntExtra(MAIN_ACTIVITY_USER_ID, LOGGED_OUT);
+        }
+
+        if(loggedInUserId == LOGGED_OUT){
             return;
         }
 
-        loggedInUserId = getIntent().getIntExtra(MAIN_ACTIVITY_USER_ID, -1);
-        if(loggedInUserId  == LOGGED_OUT){
-            return;
-        }
         LiveData<User> userObserver = repository.getUserById(loggedInUserId);
         userObserver.observe(this, user -> {
-            if (user != null) {
+            this.user = user;
+            if (this.user != null) {
                 invalidateOptionsMenu();
             }
+            else{
+                logout();
+            }
         });
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(SHARED_PREFERENCE_USERID_KEY, loggedInUserId);
+        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFERENCE_USERID_KEY, Context.MODE_PRIVATE);
+        SharedPreferences.Editor sharePrefEditor = sharedPreferences.edit();
+        sharePrefEditor.putInt(MainActivity.SHARED_PREFERENCE_USERID_KEY, loggedInUserId);
+        sharePrefEditor.apply();
+
     }
 
     @Override
@@ -128,7 +151,6 @@ public class MainActivity extends AppCompatActivity {
     }
     private void showLogoutDialog() {
         AlertDialog.Builder alertDialog = new AlertDialog.Builder(MainActivity.this);
-        final AlertDialog dialog = alertDialog.create();
         alertDialog.setMessage("Logout?");
         alertDialog.setPositiveButton("Logout", new DialogInterface.OnClickListener() {
             @Override
@@ -140,7 +162,7 @@ public class MainActivity extends AppCompatActivity {
         alertDialog.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
-                dialog.dismiss();
+                dialogInterface.dismiss();
             }
         });
 
@@ -179,21 +201,19 @@ public class MainActivity extends AppCompatActivity {
         if (repository == null) {
             return;
         }
-        ArrayList<GymLog> allLogs = repository.getAllLogs();
-        if(allLogs == null || allLogs.isEmpty()){
-            binding.logDisplayTextView.setText(R.string.nothing_to_show_time_hit_the_gym);
+
+        ArrayList<GymLog> allLogs = repository.getAllLogsByUserId(loggedInUserId);
+        if(allLogs.isEmpty()){
+            binding.logDisplayTextView.setText("Nothing to show, time to hit the gym");
             return;
         }
+
         StringBuilder sb = new StringBuilder();
         for(GymLog log : allLogs){
             sb.append(log);
         }
-        String currentInfo = binding.logDisplayTextView.getText().toString();
-        Log.d(TAG, "currentInfo: " + currentInfo);
-        String newDisplay = String.format(Locale.US, "Exercise:%s%nWeight:%.2f%nReps:%d%n=-=-=-=%n%s", mExercise, mWeight, mReps, currentInfo);
-        binding.logDisplayTextView.setText(newDisplay);
-        Log.i(TAG,repository.getAllLogs().toString());
-        }
+        binding.logDisplayTextView.setText(sb.toString());
+    }
 
     private void getInformationFromDisplay(){
         mExercise = binding.exerciseEditText.getText().toString();

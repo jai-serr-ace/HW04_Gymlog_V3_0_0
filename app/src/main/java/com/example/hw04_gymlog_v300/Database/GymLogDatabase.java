@@ -53,13 +53,13 @@ public abstract class GymLogDatabase extends RoomDatabase {
                 GymLogDatabase database = INSTANCE;
                 if (database != null) {
                     UserDAO dao = database.userDAO();
-                    if (dao.getUserByUsername("admin1") == null) {
+                    if (dao.getUserByUsernameSync("admin1") == null) {
                         User admin = new User("admin1", "admin1");
                         admin.setAdmin(true);
                         dao.insert(admin);
                         Log.i(MainActivity.TAG, "ADMIN1 INSERTED!");
                     }
-                    if (dao.getUserByUsername("testuser1") == null) {
+                    if (dao.getUserByUsernameSync("testuser1") == null) {
                         User testUser1 = new User("testuser1", "testuser1");
                         dao.insert(testUser1);
                         Log.i(MainActivity.TAG, "TESTUSER1 INSERTED!");

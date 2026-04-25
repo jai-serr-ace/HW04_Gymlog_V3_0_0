@@ -9,7 +9,7 @@ import com.example.hw04_gymlog_v300.Database.GymLogDatabase;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-@Entity(tableName = GymLogDatabase.gymLogTable)
+@Entity(tableName = GymLogDatabase.GYM_LOG_TABLE)
 public class GymLog {
     public GymLog(String exercise, double weight, int reps, int userId) {
         this.exercise = exercise;

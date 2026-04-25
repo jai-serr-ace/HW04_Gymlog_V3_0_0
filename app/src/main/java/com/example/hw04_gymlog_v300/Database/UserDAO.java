@@ -27,6 +27,12 @@ public interface UserDAO {
     @Query("SELECT * from " + GymLogDatabase.USER_TABLE + " where username = :username")
     LiveData<User> getUserByUsername(String username);
 
+    @Query("SELECT * from " + GymLogDatabase.USER_TABLE + " where username = :username")
+    User getUserByUsernameSync(String username);
+
     @Query("SELECT * from " + GymLogDatabase.USER_TABLE + " where id = :userId")
     LiveData<User> getUserByUserId(int userId);
+
+    @Query("SELECT * from " + GymLogDatabase.USER_TABLE + " where id = :userId")
+    User getUserByUserIdSync(int userId);
 }

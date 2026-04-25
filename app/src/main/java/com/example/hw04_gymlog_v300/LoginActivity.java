@@ -52,10 +52,6 @@ public class LoginActivity extends AppCompatActivity {
             if (user != null) {
                 String password = binding.passwordLoginEditText.getText().toString();
                 if (password.equals(user.getPassword())) {
-                    SharedPreferences sharedPreferences = getSharedPreferences(MainActivity.SHARED_PREFERENCE_USERID_KEY, Context.MODE_PRIVATE);
-                    SharedPreferences.Editor sharePrefEditor = sharedPreferences.edit();
-                    sharePrefEditor.putInt(MainActivity.SHARED_PREFERENCE_USERID_VALUE, user.getId());
-                    sharePrefEditor.apply();
                     startActivity(MainActivity.mainIntentFactory(getApplicationContext(), user.getId()));
                 } else {
                     toastMaker("Invalid password");
@@ -63,6 +59,7 @@ public class LoginActivity extends AppCompatActivity {
                 }
             } else {
                 toastMaker(String.format("No %s found", username));
+                binding.userNameLoginEditText.setSelection(0);
             }
         });
 

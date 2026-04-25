@@ -10,6 +10,7 @@ import com.example.hw04_gymlog_v300.Database.entities.User;
 import com.example.hw04_gymlog_v300.MainActivity;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -77,8 +78,24 @@ public class GymLogRepository {
         return userDAO.getUserByUsername(username);
     }
 
-    public LiveData<User> getUserByUserId(int userId) {
+    public LiveData<User> getUserById(int userId) {
         return userDAO.getUserByUserId(userId);
     }
-}
 
+    public ArrayList<GymLog> getAllLogsByUserId(int logginUserId) {
+        Future<ArrayList<GymLog>> future = GymLogDatabase.databaseWriteExecutor.submit(
+                new Callable<ArrayList<GymLog>>() {
+                    @Override
+                    public ArrayList<GymLog> call() throws Exception {
+                        return (ArrayList<GymLog>) gymLogDAO.getRecordsByUserId(logginUserId);
+                    }
+                }
+        );
+        try {
+            return future.get();
+        } catch (InterruptedException | ExecutionException e) {
+            Log.i(MainActivity.TAG, "Error getting all logs");
+        }
+        return new ArrayList<>();
+    }
+}
