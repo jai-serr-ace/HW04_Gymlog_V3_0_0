@@ -37,7 +37,6 @@ public class MainActivity extends AppCompatActivity {
 
     static final String SHARED_PREFERENCE_USERID_KEY = "com.example.hw04_gymlog_v300.SHARED_PREFERENCE_USERID_KEY";
 
-    static final String SHARED_PREFERENCE_USERID_VALUE = "com.example.hw04_gymlog_v300.SHARED_PREFERENCE_USERID_VALUE";
 
     ActivityMainBinding binding;
     private GymLogRepository repository;
@@ -64,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = LoginActivity.loginIntentFactory(getApplicationContext());
             startActivity(intent);
         }
+        updateSharedPreferences();
 
         binding.logDisplayTextView.setMovementMethod(new ScrollingMovementMethod());
         updateDisplay();
@@ -83,11 +83,11 @@ public class MainActivity extends AppCompatActivity {
     private void logInUser(Bundle savedInstanceState) {
         //TODO: create login method
         user = new User("Drew","password");
-        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFERENCE_USERID_KEY,
+        SharedPreferences sharedPreferences = getSharedPreferences(getString(R.string.preference_file_key),
                 Context.MODE_PRIVATE);
-        if(sharedPreferences.contains(SHARED_PREFERENCE_USERID_VALUE)){
-            loggedInUserId = sharedPreferences.getInt(SHARED_PREFERENCE_USERID_VALUE, LOGGED_OUT);
-        }
+
+        loggedInUserId = sharedPreferences.getInt(getString(R.string.preference_user_key), LOGGED_OUT);
+
 
         if(loggedInUserId == LOGGED_OUT && savedInstanceState != null && savedInstanceState.containsKey(MAIN_ACTIVITY_USER_ID)){
             loggedInUserId = savedInstanceState.getInt(SHARED_PREFERENCE_USERID_KEY, LOGGED_OUT);
@@ -107,9 +107,6 @@ public class MainActivity extends AppCompatActivity {
             if (this.user != null) {
                 invalidateOptionsMenu();
             }
-            else{
-                logout();
-            }
         });
     }
 
@@ -117,11 +114,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(SHARED_PREFERENCE_USERID_KEY, loggedInUserId);
-        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFERENCE_USERID_KEY, Context.MODE_PRIVATE);
-        SharedPreferences.Editor sharePrefEditor = sharedPreferences.edit();
-        sharePrefEditor.putInt(MainActivity.SHARED_PREFERENCE_USERID_KEY, loggedInUserId);
-        sharePrefEditor.apply();
-
+        updateSharedPreferences();
     }
 
     @Override
@@ -171,15 +164,19 @@ public class MainActivity extends AppCompatActivity {
 
     private void logout() {
         //TODO: finish logout method
-        SharedPreferences sharedPreferences = getSharedPreferences(MainActivity.SHARED_PREFERENCE_USERID_KEY, Context.MODE_PRIVATE);
-        SharedPreferences.Editor sharePrefEditor = sharedPreferences.edit();
-        sharePrefEditor.putInt(MainActivity.SHARED_PREFERENCE_USERID_VALUE, MainActivity.LOGGED_OUT);
-        sharePrefEditor.apply();
-
-        getIntent().putExtra(MAIN_ACTIVITY_USER_ID, MainActivity.LOGGED_OUT);
+        loggedInUserId = LOGGED_OUT;
+        updateSharedPreferences();
+        getIntent().putExtra(MAIN_ACTIVITY_USER_ID, LOGGED_OUT);
 
         startActivity(LoginActivity.loginIntentFactory(getApplicationContext()));
 
+    }
+
+    private void updateSharedPreferences(){
+        SharedPreferences sharedPreferences = getSharedPreferences(getString(R.string.preference_file_key), Context.MODE_PRIVATE);
+        SharedPreferences.Editor sharePrefEditor = sharedPreferences.edit();
+        sharePrefEditor.putInt(getString(R.string.preference_user_key), loggedInUserId);
+        sharePrefEditor.apply();
     }
 
     static Intent mainIntentFactory(Context context, int userId) {
