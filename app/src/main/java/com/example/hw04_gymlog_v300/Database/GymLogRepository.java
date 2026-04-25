@@ -3,6 +3,8 @@ package com.example.hw04_gymlog_v300.Database;
 import android.app.Application;
 import android.util.Log;
 
+import androidx.lifecycle.LiveData;
+
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
 import com.example.hw04_gymlog_v300.Database.entities.User;
 import com.example.hw04_gymlog_v300.MainActivity;
@@ -71,21 +73,12 @@ public class GymLogRepository {
         });
     }
 
-    public User getUserByUsername(String username) {
-         Future<User> future = GymLogDatabase.databaseWriteExecutor.submit(
-                 new Callable<User>() {
-                     @Override
-                     public User call() throws Exception {
-                         return userDAO.getUserByUsername(username);
+    public LiveData<User> getUserByUsername(String username) {
+        return userDAO.getUserByUsername(username);
+    }
 
-                     }
-                 });
-         try {
-             return future.get();
-         } catch (InterruptedException | ExecutionException e) {
-             Log.i(MainActivity.TAG, "Error getting user");
-         }
-         return null;
-
+    public LiveData<User> getUserByUserId(int userId) {
+        return userDAO.getUserByUserId(userId);
     }
 }
+

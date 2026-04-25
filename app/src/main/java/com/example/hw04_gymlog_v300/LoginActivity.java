@@ -2,11 +2,13 @@ package com.example.hw04_gymlog_v300;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.LiveData;
 
 import com.example.hw04_gymlog_v300.Database.GymLogRepository;
 import com.example.hw04_gymlog_v300.Database.entities.User;
@@ -33,44 +35,40 @@ public class LoginActivity extends AppCompatActivity {
         binding.loginButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(!verifyUser()){
-                    toastMaker("Invalid username or password");
-                    return;
-                }
-                else {
-                    Intent intent = MainActivity.mainIntentFactory(getApplicationContext(), user.getId());
-                    startActivity(intent);
-                }
-
+                verifyUser();
             }
         });
 
     }
 
-    private boolean verifyUser() {
+    private void verifyUser() {
         String username = binding.userNameLoginEditText.getText().toString();
         if(username.isEmpty()){
             toastMaker("Please enter a username");
-            return false;
+            return;
         }
-        user = repository.getUserByUsername(username);
-        if(user != null){
-            String password = binding.passwordLoginEditText.getText().toString();
-            if(password.isEmpty()){
-                toastMaker("Please enter a password");
-                return false;
-            }
-            if(password.equals(user.getPassword())) {
-                return true;
+        LiveData<User> userObserver = repository.getUserByUsername(username);
+        userObserver.observe(this, user -> {
+            if (user != null) {
+                String password = binding.passwordLoginEditText.getText().toString();
+                if (password.equals(user.getPassword())) {
+                    SharedPreferences sharedPreferences = getSharedPreferences(MainActivity.SHARED_PREFERENCE_USERID_KEY, Context.MODE_PRIVATE);
+                    SharedPreferences.Editor sharePrefEditor = sharedPreferences.edit();
+                    sharePrefEditor.putInt(MainActivity.SHARED_PREFERENCE_USERID_VALUE, user.getId());
+                    sharePrefEditor.apply();
+                    startActivity(MainActivity.mainIntentFactory(getApplicationContext(), user.getId()));
+                } else {
+                    toastMaker("Invalid password");
+                    binding.passwordLoginEditText.setSelection(0);
+                }
             } else {
-                toastMaker("Invalid password");
-                return false;
+                toastMaker(String.format("No %s found", username));
             }
+        });
 
-        }
-        toastMaker(String.format("No %s found",username));
-        return false;
-        }
+
+}
+
 
     private void toastMaker(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();

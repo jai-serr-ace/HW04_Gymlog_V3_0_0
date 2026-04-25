@@ -1,8 +1,14 @@
 package com.example.hw04_gymlog_v300;
 
+import static android.content.Intent.getIntent;
+import static androidx.core.content.ContextCompat.startActivity;
+
+import static MainActivity.MAIN_ACTIVITY_USER_ID;
+
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
@@ -15,6 +21,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.LiveData;
 
 import com.example.hw04_gymlog_v300.Database.GymLogRepository;
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
@@ -26,6 +33,12 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
     private static final String MAIN_ACTIVITY_USER_ID = "com.example.hw04_gymlog_v300.MAIN_ACTIVITY_USER_ID";
+    private static final int LOGGED_OUT = -1;
+
+    static final String SHARED_PREFERENCE_USERID_KEY = "com.example.hw04_gymlog_v300.SHARED_PREFERENCE_USERID_KEY";
+
+    static final String SHARED_PREFERENCE_USERID_VALUE = "com.example.hw04_gymlog_v300.SHARED_PREFERENCE_USERID_VALUE";
+
     ActivityMainBinding binding;
     private GymLogRepository repository;
     public static final String TAG = "GYM_LOG";
@@ -46,7 +59,6 @@ public class MainActivity extends AppCompatActivity {
         repository = GymLogRepository.getRepository(getApplication());
 
         logInUser();
-        invalidateOptionsMenu();
 
         if(loggedInUserId == -1){
             Intent intent = LoginActivity.loginIntentFactory(getApplicationContext());
@@ -71,7 +83,22 @@ public class MainActivity extends AppCompatActivity {
     private void logInUser() {
         //TODO: create login method
         user = new User("Drew","password");
+        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFERENCE_USERID_KEY, Context.MODE_PRIVATE);
+        loggedInUserId = sharedPreferences.getInt(SHARED_PREFERENCE_USERID_VALUE, LOGGED_OUT);
+        if(loggedInUserId != LOGGED_OUT){
+            return;
+        }
+
         loggedInUserId = getIntent().getIntExtra(MAIN_ACTIVITY_USER_ID, -1);
+        if(loggedInUserId  == LOGGED_OUT){
+            return;
+        }
+        LiveData<User> userObserver = repository.getUserById(loggedInUserId);
+        userObserver.observe(this, user -> {
+            if (user != null) {
+                invalidateOptionsMenu();
+            }
+        });
     }
 
     @Override
@@ -85,9 +112,10 @@ public class MainActivity extends AppCompatActivity {
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem item = menu.findItem(R.id.logoutMenuItem);
         item.setVisible(true);
-        if (user != null) {
-            item.setTitle(user.getUsername());
+        if (user == null) {
+            return false;
         }
+        item.setTitle(user.getUsername());
         item.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
             @Override
             public boolean onMenuItemClick(@NonNull MenuItem item) {
@@ -121,6 +149,13 @@ public class MainActivity extends AppCompatActivity {
 
     private void logout() {
         //TODO: finish logout method
+        SharedPreferences sharedPreferences = getSharedPreferences(MainActivity.SHARED_PREFERENCE_USERID_KEY, Context.MODE_PRIVATE);
+        SharedPreferences.Editor sharePrefEditor = sharedPreferences.edit();
+        sharePrefEditor.putInt(MainActivity.SHARED_PREFERENCE_USERID_VALUE, MainActivity.LOGGED_OUT);
+        sharePrefEditor.apply();
+
+        getIntent().putExtra(MAIN_ACTIVITY_USER_ID, MainActivity.LOGGED_OUT);
+
         startActivity(LoginActivity.loginIntentFactory(getApplicationContext()));
 
     }
