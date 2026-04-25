@@ -18,8 +18,11 @@ public interface UserDAO {
     @Delete
     void delete(User user);
 
-    @Query("SELECT * FROM " + GymLogDatabase.USER_TABLE + " ORDER BY name")
+    @Query("SELECT * FROM " + GymLogDatabase.USER_TABLE + " ORDER BY username")
     List<User> getAllUsers();
 
     @Query("DELETE from " + GymLogDatabase.USER_TABLE) void deleteAll();
+
+    @Query("SELECT * from " + GymLogDatabase.USER_TABLE + " where username = :username")
+    User getUserByUsername(String username);
 }

@@ -20,7 +20,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @TypeConverters(LocalDateTypeConverter.class)
-@Database(entities = {GymLog.class, User.class}, version = 2, exportSchema = true)
+@Database(entities = {GymLog.class, User.class}, version = 4, exportSchema = true)
 public abstract class GymLogDatabase extends RoomDatabase {
 
     public static final String USER_TABLE = "user_table";
@@ -28,12 +28,9 @@ public abstract class GymLogDatabase extends RoomDatabase {
 
     public static final String GYM_LOG_TABLE = "gymLogTable";
 
-
-    public static final String gymLogTable = "gymLogTable";
-
     private static volatile GymLogDatabase INSTANCE;
     private static final int NUMBER_OF_THREADS = 4;
-    static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
+    public static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
 
     static GymLogDatabase getDatabase(final Context context){
         if(INSTANCE == null){
@@ -50,21 +47,31 @@ public abstract class GymLogDatabase extends RoomDatabase {
 
     private static final RoomDatabase.Callback addDefaultValues = new RoomDatabase.Callback(){
         @Override
+        public void onOpen(@NonNull SupportSQLiteDatabase db) {
+            super.onOpen(db);
+            databaseWriteExecutor.execute(() -> {
+                GymLogDatabase database = INSTANCE;
+                if (database != null) {
+                    UserDAO dao = database.userDAO();
+                    if (dao.getUserByUsername("admin1") == null) {
+                        User admin = new User("admin1", "admin1");
+                        admin.setAdmin(true);
+                        dao.insert(admin);
+                        Log.i(MainActivity.TAG, "ADMIN1 INSERTED!");
+                    }
+                    if (dao.getUserByUsername("testuser1") == null) {
+                        User testUser1 = new User("testuser1", "testuser1");
+                        dao.insert(testUser1);
+                        Log.i(MainActivity.TAG, "TESTUSER1 INSERTED!");
+                    }
+                }
+            });
+        }
+
+        @Override
         public void onCreate(@NonNull SupportSQLiteDatabase db) {
             super.onCreate(db);
             Log.i(MainActivity.TAG, "DATABASE CREATED!");
-            //TODO: add databseWriter.execute(() -> {...}
-            databaseWriteExecutor.execute(() -> {
-                UserDAO dao = INSTANCE.userDAO();
-                dao.deleteAll();
-                User admin = new User("admin1", "admin1");
-                admin.setAdmin(true);
-                dao.insert(admin);
-
-                User testUser1 = new User("testuser1", "testuser1");
-                dao.insert(testUser1);
-
-            });
         }};
     public abstract GymLogDAO gymLogDAO();
 

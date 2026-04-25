@@ -43,6 +43,8 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        repository = GymLogRepository.getRepository(getApplication());
+
         logInUser();
         invalidateOptionsMenu();
 
@@ -50,8 +52,6 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = LoginActivity.loginIntentFactory(getApplicationContext());
             startActivity(intent);
         }
-
-        repository = GymLogRepository.getRepository(getApplication());
 
         binding.logDisplayTextView.setMovementMethod(new ScrollingMovementMethod());
         updateDisplay();
@@ -85,7 +85,9 @@ public class MainActivity extends AppCompatActivity {
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem item = menu.findItem(R.id.logoutMenuItem);
         item.setVisible(true);
-        item.setTitle(user.getName());
+        if (user != null) {
+            item.setTitle(user.getUsername());
+        }
         item.setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
             @Override
             public boolean onMenuItemClick(@NonNull MenuItem item) {
@@ -139,9 +141,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateDisplay(){
+        if (repository == null) {
+            return;
+        }
         ArrayList<GymLog> allLogs = repository.getAllLogs();
-        if(allLogs.isEmpty()){
+        if(allLogs == null || allLogs.isEmpty()){
             binding.logDisplayTextView.setText(R.string.nothing_to_show_time_hit_the_gym);
+            return;
         }
         StringBuilder sb = new StringBuilder();
         for(GymLog log : allLogs){
