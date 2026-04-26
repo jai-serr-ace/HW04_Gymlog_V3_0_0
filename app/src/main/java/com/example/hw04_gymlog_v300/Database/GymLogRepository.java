@@ -19,13 +19,13 @@ public class GymLogRepository {
     private GymLogDAO gymLogDAO;
     private UserDAO userDAO;
 
-     private ArrayList<GymLog> allLogs;
+     private List<GymLog> allLogs;
 
      private GymLogRepository(Application application) {
          GymLogDatabase db = GymLogDatabase.getDatabase(application);
          this.gymLogDAO = db.gymLogDAO();
          this.userDAO = db.userDAO();
-         this.allLogs = (ArrayList<GymLog>) this.gymLogDAO.getRecords();
+         this.allLogs = this.gymLogDAO.getRecords();
      }
 
      public static GymLogRepository getRepository(Application application){
@@ -45,12 +45,12 @@ public class GymLogRepository {
          return null;
      }
 
-     public ArrayList<GymLog> getAllLogs() {
-         Future<ArrayList<GymLog>> future = GymLogDatabase.databaseWriteExecutor.submit(
-             new Callable<ArrayList<GymLog>>() {
+     public List<GymLog> getAllLogs() {
+         Future<List<GymLog>> future = GymLogDatabase.databaseWriteExecutor.submit(
+             new Callable<List<GymLog>>() {
                  @Override
-                 public ArrayList<GymLog> call() throws Exception {
-                     return (ArrayList<GymLog>) gymLogDAO.getRecords();
+                 public List<GymLog> call() throws Exception {
+                     return gymLogDAO.getRecords();
                  }
              }
          );
@@ -59,7 +59,7 @@ public class GymLogRepository {
            } catch (InterruptedException | ExecutionException e) {
                Log.i(MainActivity.TAG, "Error getting all logs");
            }
-           return null;
+           return new ArrayList<>();
          }
 
      public void insertGymLog(GymLog gymLog) {
@@ -82,12 +82,16 @@ public class GymLogRepository {
         return userDAO.getUserByUserId(userId);
     }
 
-    public ArrayList<GymLog> getAllLogsByUserId(int logginUserId) {
+    public LiveData<List<GymLog>> getAllLogsByUserIdLiveData(int userId) {
+        return gymLogDAO.getRecordsByUserIdLiveData(userId);
+    }
+
+    public ArrayList<GymLog> getAllLogsByUserId(int userId) {
         Future<ArrayList<GymLog>> future = GymLogDatabase.databaseWriteExecutor.submit(
                 new Callable<ArrayList<GymLog>>() {
                     @Override
                     public ArrayList<GymLog> call() throws Exception {
-                        return (ArrayList<GymLog>) gymLogDAO.getRecordsByUserId(logginUserId);
+                        return (ArrayList<GymLog>) gymLogDAO.getRecordsByUserId(userId);
                     }
                 }
         );

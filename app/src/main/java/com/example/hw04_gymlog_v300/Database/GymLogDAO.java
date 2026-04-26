@@ -8,7 +8,6 @@ import androidx.room.Query;
 
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Dao
@@ -23,6 +22,5 @@ public interface GymLogDAO {
     List<GymLog> getRecordsByUserId(int userId);
 
     @Query("SELECT * FROM " + GymLogDatabase.GYM_LOG_TABLE + " WHERE userId = :userId order by date DESC")
-    LiveData<List<GymLog>> getAllLogsByUserId(int userId);
-
+    LiveData<List<GymLog>> getRecordsByUserIdLiveData(int userId);
 }

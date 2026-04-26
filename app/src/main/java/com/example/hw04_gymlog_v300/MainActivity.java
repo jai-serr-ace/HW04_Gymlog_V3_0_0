@@ -21,11 +21,16 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.hw04_gymlog_v300.Database.GymLogRepository;
 import com.example.hw04_gymlog_v300.Database.entities.GymLog;
 import com.example.hw04_gymlog_v300.Database.entities.User;
 import com.example.hw04_gymlog_v300.databinding.ActivityMainBinding;
+import com.example.hw04_gymlog_v300.viewHolders.GymLogAdapter;
+import com.example.hw04_gymlog_v300.viewHolders.GymLogViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +52,8 @@ public class MainActivity extends AppCompatActivity {
     //TODO: add login information
     int loggedInUserId = -1;
 
+    private GymLogViewModel gymLogViewModel;
+
     private User user;
 
     @Override
@@ -55,9 +62,22 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        repository = GymLogRepository.getRepository(getApplication());
+        gymLogViewModel = new ViewModelProvider(this).get(GymLogViewModel.class);
 
+
+
+        RecyclerView recyclerView = binding.logDisplayTextView;
+        final GymLogAdapter adapter = new GymLogAdapter(new GymLogAdapter.GymLogDiff());
+        recyclerView.setAdapter(adapter);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+
+
+        repository = GymLogRepository.getRepository(getApplication());
         logInUser(savedInstanceState);
+
+        gymLogViewModel.getAllLogsById(loggedInUserId).observe(this, adapter::submitList);
+
 
         if(loggedInUserId == -1){
             Intent intent = LoginActivity.loginIntentFactory(getApplicationContext());
@@ -65,15 +85,16 @@ public class MainActivity extends AppCompatActivity {
         }
         updateSharedPreferences();
 
-        binding.logDisplayTextView.setMovementMethod(new ScrollingMovementMethod());
-        updateDisplay();
+//        binding.logDisplayTextView.setMovementMethod(new ScrollingMovementMethod());
+    //    updateDisplay();
 
         binding.logButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 getInformationFromDisplay();
                 insertGymLog();
-                updateDisplay();
+                //TODO: remove below
+            //    updateDisplay();
             }
         });
 
@@ -194,6 +215,8 @@ public class MainActivity extends AppCompatActivity {
         repository.insertGymLog(gymLog);
     }
 
+
+    @Deprecated
     private void updateDisplay(){
         if (repository == null) {
             return;
@@ -201,7 +224,7 @@ public class MainActivity extends AppCompatActivity {
 
         ArrayList<GymLog> allLogs = repository.getAllLogsByUserId(loggedInUserId);
         if(allLogs.isEmpty()){
-            binding.logDisplayTextView.setText("Nothing to show, time to hit the gym");
+            //binding.logDisplayTextView.setText("Nothing to show, time to hit the gym");
             return;
         }
 
@@ -209,7 +232,7 @@ public class MainActivity extends AppCompatActivity {
         for(GymLog log : allLogs){
             sb.append(log);
         }
-        binding.logDisplayTextView.setText(sb.toString());
+        //binding.logDisplayTextView.setText(sb.toString());
     }
 
     private void getInformationFromDisplay(){
